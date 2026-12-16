@@ -1,0 +1,17 @@
+{
+  "name": "stem-compass",
+  "version": "2.0.0",
+  "description": "STEM Compass placement check and secure daily study app",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "pg": "^8.23.1"
+  }
+}

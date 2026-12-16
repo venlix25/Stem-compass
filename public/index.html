@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="STEM Compass — placement check and secure daily study app with Khan Academy course links." />
+  <script src="/theme-init.js"></script>
+  <title>STEM Compass — Find your starting point</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234f46e5%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%232563eb%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230d9488%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M32%2011l5%2013.4L50.4%2029.4l-13.4%205L32%2048l-5-13.6L13.6%2029.4l13.4-5z%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2229.4%22%20r%3D%222.8%22%20fill%3D%22%232563eb%22%2F%3E%3C%2Fsvg%3E" />
+  <meta name="theme-color" content="#f5f6fc" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-view="setup" data-bg="constellation">
+
+  <div class="scene" aria-hidden="true">
+    <canvas id="fx-canvas"></canvas>
+    <div class="mesh"></div>
+    <div class="aurora a1"></div>
+    <div class="aurora a2"></div>
+    <div class="aurora a3"></div>
+    <div class="aurora a4"></div>
+    <div class="orbit o1"></div>
+    <div class="orbit o2"></div>
+    <span class="glyph g1">&sum;</span>
+    <span class="glyph g2">&pi;</span>
+    <span class="glyph g3">&radic;</span>
+    <span class="glyph g4">&infin;</span>
+    <span class="glyph g5">&theta;</span>
+  </div>
+
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5l2.35 6.15L20.5 11l-6.15 2.35L12 19.5l-2.35-6.15L3.5 11l6.15-2.35z"/>
+            <circle cx="12" cy="11" r="1.2" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <span>
+          STEM Compass
+          <span class="brand-sub" id="brand-sub-text">Find your starting point</span>
+        </span>
+      </div>
+
+      <div class="top-right">
+        <span class="user-chip" id="header-user-chip" hidden></span>
+        <button type="button" class="btn-ghost btn-sm" id="btn-logout" hidden>Sign out</button>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to night mode" title="Switch to night mode" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"/>
+            <path d="M12 2.2v2.4M12 19.4v2.4M2.2 12h2.4M19.4 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M18.9 5.1l-1.7 1.7M6.8 17.2l-1.7 1.7"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.7 8.7 0 1 0 10.6 10.6z"/>
+          </svg>
+        </button>
+        <button type="button" class="q-btn" id="btn-header-q" title="About this tool" aria-label="About this tool">?</button>
+      </div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progress-bar"></div>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <!-- INTRO -->
+    <section class="flow-panel intro-panel active" id="step-intro">
+      <div class="intro">
+        <div class="intro-orbit anim-item" style="--i:0" aria-hidden="true">
+          <span class="intro-ring r1"></span>
+          <span class="intro-ring r2"></span>
+          <span class="intro-ring r3"></span>
+          <span class="intro-glyph g1">&sum;</span>
+          <span class="intro-glyph g2">&#9883;</span>
+          <span class="intro-glyph g3">&#11041;</span>
+          <span class="intro-glyph g4">&pi;</span>
+          <span class="intro-core">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" opacity="0.35"/>
+              <path d="M15.6 8.4l-2.2 5-5 2.2 2.2-5z" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+        </div>
+        <div class="eyebrow anim-item" style="--i:1">STEM Compass &middot; Study App</div>
+        <h1 class="intro-title anim-item" style="--i:2">Find your <em>true north</em>.</h1>
+        <p class="lede anim-item" style="--i:3">Complete the Math, Physics, and Chemistry placement check to reveal your level and study plan &mdash; then unlock your personal Daily Study App.</p>
+        <div class="intro-subjects anim-item" style="--i:4" aria-label="Subjects covered">
+          <span>&sum; Math</span>
+          <span>&#9883; Physics</span>
+          <span>&#11041; Chemistry</span>
+        </div>
+        <button type="button" class="btn btn-primary intro-start anim-item" style="--i:5" id="btn-intro-start">Sign in / Get started <span aria-hidden="true">&rarr;</span></button>
+        <p class="intro-note anim-item" style="--i:6">Secure session &middot; server-verified exam &middot; personal study workspace</p>
+      </div>
+    </section>
+
+    <!-- AUTH -->
+    <section class="flow-panel" id="step-auth">
+      <span class="ghost-num" aria-hidden="true">00</span>
+      <div class="eyebrow anim-item" style="--i:0">Account &middot; Security</div>
+      <h1 class="anim-item" style="--i:1">Save your <em>progress</em> securely.</h1>
+      <p class="lede anim-item" style="--i:2">Create an account or sign in. Your exam results, unlocked study plan, and daily tools are saved on the server.</p>
+
+      <div class="auth-card anim-item" style="--i:3">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="tab-login" role="tab" aria-selected="true">Sign in</button>
+          <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false">Create account</button>
+        </div>
+
+        <form id="auth-form" novalidate>
+          <div class="field-group" id="auth-name-group" hidden>
+            <label class="field-label" for="auth-display-name">Display name</label>
+            <input type="text" id="auth-display-name" class="text-input" placeholder="e.g. Alex" maxlength="50" autocomplete="name" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="auth-username">Username</label>
+            <input type="text" id="auth-username" class="text-input" placeholder="3-30 chars (letters, numbers, _, .)" maxlength="30" autocomplete="username" required />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="auth-password">Password</label>
+            <input type="password" id="auth-password" class="text-input" placeholder="Minimum 8 characters" maxlength="128" autocomplete="current-password" required />
+          </div>
+
+          <div class="validation-msg" id="auth-error" role="alert"></div>
+
+          <div class="nav-bar" style="margin-top:0.8rem;">
+            <button type="button" class="btn btn-back" id="btn-auth-back">&larr; Back</button>
+            <button type="submit" class="btn btn-primary" id="btn-auth-submit">Sign in &rarr;</button>
+          </div>
+        </form>
+
+        <div class="auth-security-note">
+          <strong>Protected session:</strong> Passwords are salted and hashed with scrypt, sessions use HttpOnly cookies, and your Daily Study App unlocks only after server-verified exam completion.
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1: NAME -->
+    <section class="flow-panel" id="step-1">
+      <span class="ghost-num" aria-hidden="true">01</span>
+      <div class="eyebrow anim-item" style="--i:0">
+        <span>Step 01 &middot; Identity</span>
+        <button type="button" class="q-btn" data-info="about" aria-label="About this tool">?</button>
+      </div>
+      <h1 class="anim-item" style="--i:1">Confirm your <em>name</em>.</h1>
+      <p class="lede anim-item" style="--i:2">We&rsquo;ll shape a study rhythm around how you learn &mdash; then lock it into your personal study workspace once placement is complete.</p>
+
+      <div class="anim-item" style="--i:3">
+        <div class="name-card">
+          <span class="input-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="3.4"/>
+              <path d="M5 20c0-3.4 3.1-5.6 7-5.6s7 2.2 7 5.6"/>
+            </svg>
+          </span>
+          <input type="text" id="student-name" class="name-input" placeholder="Type your name..." autocomplete="off" maxlength="50" aria-label="Your name" />
+          <span class="enter-hint">Enter &crarr;</span>
+        </div>
+        <div class="validation-msg" id="name-error" role="alert">Enter your name to continue.</div>
+      </div>
+
+      <div class="nav-bar anim-item" style="--i:4">
+        <span></span>
+        <button type="button" class="btn btn-primary" id="btn-step1-next">Next <span aria-hidden="true">&rarr;</span></button>
+      </div>
+    </section>
+
+    <!-- STEP 2: GOAL -->
+    <section class="flow-panel" id="step-2">
+      <span class="ghost-num" aria-hidden="true">02</span>
+      <div class="eyebrow anim-item" style="--i:0">Step 02 &middot; Goal</div>
+      <h1 class="anim-item" id="goal-heading" style="--i:1">Where are you <em>headed</em>?</h1>
+      <p class="lede anim-item" style="--i:2">This sets the ceiling of the pathway. You can refine daily goals later inside your Daily Study App.</p>
+
+      <div class="choice-stack anim-item" data-field="goal" role="radiogroup" aria-label="Choose your goal" style="--i:3">
+        <div class="choice-card selected" data-value="High School" role="radio" tabindex="0" aria-checked="true">
+          <span class="choice-icon" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19V6.5c2.6-1.6 5.4-1.6 8 0 2.6-1.6 5.4-1.6 8 0V19c-2.6-1.6-5.4-1.6-8 0-2.6-1.6-5.4-1.6-8 0z"/>
+              <path d="M12 6.5V19"/>
+            </svg>
+          </span>
+          <span class="choice-copy">
+            <strong>High School</strong>
+            <small>Build the core foundations and exam confidence.</small>
+          </span>
+          <span class="radio-ring" aria-hidden="true"></span>
+        </div>
+
+        <div class="choice-card" data-value="AP / Honors" role="radio" tabindex="0" aria-checked="false">
+          <span class="choice-icon tone-teal" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L4.5 13.5h6L10 22l8.5-11.5h-6z"/>
+            </svg>
+          </span>
+          <span class="choice-copy">
+            <strong>AP / Honors</strong>
+            <small>Push into advanced topics and exam-level problems.</small>
+          </span>
+          <span class="radio-ring" aria-hidden="true"></span>
+        </div>
+
+        <div class="choice-card" data-value="Intro College" role="radio" tabindex="0" aria-checked="false">
+          <span class="choice-icon tone-amber" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9.5L12 4l9 5.5"/>
+              <path d="M5 10.5V20M9.5 10.5V20M14.5 10.5V20M19 10.5V20M3 20h18"/>
+            </svg>
+          </span>
+          <span class="choice-copy">
+            <strong>Intro College</strong>
+            <small>First-year university pace, concepts and rigor.</small>
+          </span>
+          <span class="radio-ring" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="nav-bar anim-item" style="--i:4">
+        <button type="button" class="btn btn-back" data-goto="1">&larr; Back</button>
+        <button type="button" class="btn btn-primary" data-goto="3">Next &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: STUDY STYLE -->
+    <section class="flow-panel" id="step-3">
+      <span class="ghost-num" aria-hidden="true">03</span>
+      <div class="eyebrow anim-item" style="--i:0">Step 03 &middot; Study style</div>
+      <h1 class="anim-item" style="--i:1">How do you <em>learn best</em>?</h1>
+      <p class="lede anim-item" style="--i:2">Your daily blocks will lean toward this style, while still mixing in the other two so nothing gets brittle.</p>
+
+      <div class="choice-stack anim-item" data-field="style" role="radiogroup" aria-label="Choose your study style" style="--i:3">
+        <div class="choice-card selected" data-value="Concept-First" role="radio" tabindex="0" aria-checked="true">
+          <span class="choice-icon" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18h6M10 21h4"/>
+              <path d="M12 3a6 6 0 0 0-3.6 10.8c.6.4 1.1 1.3 1.1 2.2h5c0-.9.5-1.8 1.1-2.2A6 6 0 0 0 12 3z"/>
+            </svg>
+          </span>
+          <span class="choice-copy">
+            <strong>Concept-First</strong>
+            <small>Understand the why, then make it stick with examples.</small>
+          </span>
+          <span class="radio-ring" aria-hidden="true"></span>
+        </div>
+
+        <div class="choice-card" data-value="Practice Drills" role="radio" tabindex="0" aria-checked="false">
+          <span class="choice-icon tone-teal" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8.5"/>
+              <circle cx="12" cy="12" r="4.5"/>
+              <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="choice-copy">
+            <strong>Practice Drills</strong>
+            <small>Learn by doing &mdash; short timed sets and deliberate reps.</small>
+          </span>
+          <span class="radio-ring" aria-hidden="true"></span>
+        </div>
+
+        <div class="choice-card" data-value="Visual / Video" role="radio" tabindex="0" aria-checked="false">
+          <span class="choice-icon tone-amber" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="3"/>
+              <path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <span class="choice-copy">
+            <strong>Visual / Video</strong>
+            <small>Watch it unfold, sketch it out, then explain it back.</small>
+          </span>
+          <span class="radio-ring" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="nav-bar anim-item" style="--i:4">
+        <button type="button" class="btn btn-back" data-goto="2">&larr; Back</button>
+        <button type="button" class="btn btn-primary" data-goto="4">Next &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: TIME & KHAN ACADEMY -->
+    <section class="flow-panel" id="step-4">
+      <span class="ghost-num" aria-hidden="true">04</span>
+      <div class="eyebrow anim-item" style="--i:0">Step 04 &middot; Daily rhythm</div>
+      <h1 class="anim-item" style="--i:1">Set your <em>daily time</em>.</h1>
+      <p class="lede anim-item" style="--i:2">Consistency beats intensity. Pick a block you can actually keep on a normal school day.</p>
+
+      <div class="control-box anim-item" style="--i:3">
+        <div class="control-row">
+          <div>
+            <strong>Hours per day</strong>
+            <small>Split across Math, Physics and Chemistry.</small>
+          </div>
+          <span class="hours-badge" id="hours-text">2.0h</span>
+        </div>
+        <input type="range" id="hours-input" min="0.5" max="5" step="0.5" value="2.0" aria-label="Daily study hours" />
+        <div class="range-scale" aria-hidden="true">
+          <span>30m</span><span>1h</span><span>2h</span><span>3h</span><span>4h</span><span>5h</span>
+        </div>
+      </div>
+
+      <div class="control-box toggle-box anim-item" style="--i:4">
+        <label class="toggle-row" for="ka-toggle">
+          <span class="ka-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 5v14"/>
+              <path d="M17 5l-7.5 7L17 19"/>
+            </svg>
+          </span>
+          <span class="choice-copy">
+            <strong>Khan Academy course path</strong>
+            <small>Add free, sequenced course links to your study plan.</small>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="ka-toggle" checked aria-label="Include Khan Academy course path" />
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="nav-bar anim-item" style="--i:5">
+        <button type="button" class="btn btn-back" data-goto="3">&larr; Back</button>
+        <button type="button" class="btn btn-primary" id="btn-open-dashboard">Go to placement exams &rarr;</button>
+      </div>
+    </section>
+
+    <!-- PLACEMENT DASHBOARD (Hidden permanently once Daily Study App is unlocked) -->
+    <section class="flow-panel wide-panel" id="step-dashboard">
+      <div class="dash-top anim-item" style="--i:0">
+        <div class="dash-copy">
+          <div class="eyebrow" style="margin-bottom:0.4rem;">
+            <span>Placement &middot; Level tests</span>
+            <button type="button" class="q-btn" data-info="about" aria-label="About this tool">?</button>
+          </div>
+          <h1 id="dash-greeting">Hello.</h1>
+          <p class="dash-sub" id="dash-sub">Complete all three checks to see your score, level, and study plan &mdash; and unlock your Daily Study App.</p>
+          <div class="dash-stats" aria-label="Progress summary">
+            <span><b id="stat-tests">0/3</b> tests done</span>
+            <span><b id="stat-avg">&mdash;</b> final score</span>
+            <span><b id="stat-hours">2.0h</b> per day</span>
+          </div>
+          <div class="dash-flash" id="dash-flash" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="dash-ring" aria-hidden="true">
+          <svg viewBox="0 0 98 98">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4f46e5"/>
+                <stop offset="55%" stop-color="#2563eb"/>
+                <stop offset="100%" stop-color="#0d9488"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="49" cy="49" r="34"/>
+            <circle class="ring-fg" cx="49" cy="49" r="34"/>
+          </svg>
+          <div class="ring-label">
+            <strong id="ring-count">0/3</strong>
+            <span>complete</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="test-grid anim-item" id="test-cards" style="--i:1"></div>
+
+      <div class="ka-strip ka-why anim-item" style="--i:2">
+        <div class="ka-why-head">
+          <span class="ka-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 5v14"/>
+              <path d="M17 5l-7.5 7L17 19"/>
+            </svg>
+          </span>
+          <div class="ka-strip-copy">
+            <strong>Unlock your Daily Study App</strong>
+            <span>Once all 3 tests are completed, you will see your score, level, and custom study plan &mdash; and your dashboard transforms into your personal daily study workspace.</span>
+          </div>
+          <a href="https://www.khanacademy.org/" target="_blank" rel="noopener noreferrer">Explore courses
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="nav-bar anim-item" style="--i:3">
+        <button type="button" class="btn btn-back" data-goto="1">&larr; Edit setup</button>
+        <button type="button" class="btn btn-primary" id="btn-view-plan">Build my study plan &rarr;</button>
+      </div>
+    </section>
+
+    <!-- LEVEL TEST -->
+    <section class="flow-panel" id="step-test">
+      <div class="eyebrow anim-item" id="q-tag" style="--i:0">
+        <span>LEVEL TEST</span>
+        <button type="button" class="q-btn" data-info="test" aria-label="About level tests">?</button>
+      </div>
+
+      <div class="q-topline anim-item" style="--i:1">
+        <h1 id="q-heading">Level test</h1>
+      </div>
+
+      <div class="q-progress-track anim-item" style="--i:2" aria-hidden="true">
+        <div class="q-progress-fill" id="q-progress"></div>
+      </div>
+
+      <div class="question-box anim-item" id="q-prompt" style="--i:3"></div>
+      <div class="choice-stack anim-item" id="q-options" role="radiogroup" aria-label="Answer choices" style="--i:4"></div>
+
+      <div class="validation-msg" id="q-error" role="alert">Pick an answer to continue.</div>
+
+      <div class="nav-bar anim-item" style="--i:4">
+        <button type="button" class="btn btn-back" id="btn-q-back">&larr; Back</button>
+        <button type="button" class="btn btn-primary" id="btn-q-next">Next &rarr;</button>
+      </div>
+    </section>
+
+    <!-- TEST REVIEW -->
+    <section class="flow-panel wide-panel" id="step-review">
+      <div class="eyebrow anim-item" style="--i:0">Review</div>
+      <h1 class="anim-item" id="review-title" style="--i:1">Test review</h1>
+      <p class="lede anim-item" id="review-summary" style="--i:2"></p>
+
+      <div class="review-list anim-item" id="review-list" style="--i:3"></div>
+
+      <div class="nav-bar anim-item" style="--i:4">
+        <button type="button" class="btn btn-back" id="btn-review-dash">&larr; Placement</button>
+        <button type="button" class="btn btn-primary" id="btn-review-plan">View score &amp; study plan &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STUDY PLAN (Shows score, level, plan, and button to unlock Daily Study App) -->
+    <section class="flow-panel wide-panel" id="step-plan">
+      <div class="eyebrow anim-item" style="--i:0">Placement Complete &middot; Study plan</div>
+      <h1 class="anim-item" id="report-title" style="--i:1">Study plan</h1>
+      <p class="lede anim-item" id="plan-lede" style="--i:2"></p>
+
+      <div class="plan-summary anim-item" id="plan-summary" style="--i:3"></div>
+      <div class="anim-item" id="plan-list" style="--i:4"></div>
+
+      <div class="week-card anim-item" style="--i:5">
+        <h2>A weekly rhythm that holds</h2>
+        <div class="week-grid">
+          <div class="week-item">
+            <span>Mon &ndash; Wed</span>
+            <strong>Build</strong>
+            <p>Watch one concept, then do a short set while it is fresh. Keep notes in your own words.</p>
+          </div>
+          <div class="week-item">
+            <span>Thu &ndash; Fri</span>
+            <strong>Drill</strong>
+            <p>Mixed practice from the week. Mark every miss with the reason, not just the right answer.</p>
+          </div>
+          <div class="week-item">
+            <span>Weekend</span>
+            <strong>Review</strong>
+            <p>Re-try missed problems from memory, then preview the next Khan Academy unit.</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="plan-footnote anim-item" style="--i:6">Once you unlock your Daily Study App, the placement exam and setup dashboard are replaced by your personal study workspace.</p>
+
+      <div class="nav-bar anim-item" style="--i:7">
+        <button type="button" class="btn btn-outline" id="btn-back-dash">&larr; Back</button>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" id="btn-print">Print plan</button>
+          <button type="button" class="btn btn-primary" id="btn-unlock-study" hidden>Unlock Daily Study App &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DAILY STUDY APP (Only visible once exam + study plan are completed & unlocked) -->
+    <section class="flow-panel wide-panel" id="step-study-app">
+      <div class="study-hero anim-item" style="--i:0">
+        <div class="study-hero-copy">
+          <div class="eyebrow" style="margin-bottom:0.35rem;">Daily Study App &middot; Personal Workspace</div>
+          <h1 id="study-greeting">Ready to study.</h1>
+          <p class="dash-sub" id="study-sub">Your placement is locked in. Manage your daily checklist, goals, timer, notes, and environment below.</p>
+          <div class="study-badges" id="study-badges"></div>
+        </div>
+      </div>
+
+      <div class="study-grid">
+        <!-- DAILY GOAL -->
+        <div class="study-card anim-item" style="--i:1">
+          <div class="study-card-head">
+            <h2 class="study-card-title">Daily Goal</h2>
+            <button type="button" class="btn-ghost btn-sm" id="btn-toggle-goal-edit">Edit goal</button>
+          </div>
+
+          <div class="goal-focus-banner" id="goal-focus-display"></div>
+
+          <div class="goal-meter-block">
+            <div class="goal-meter-row">
+              <span>Study time today</span>
+              <span id="goal-minutes-label">0 / 120 min</span>
+            </div>
+            <div class="goal-track"><div class="goal-fill" id="goal-minutes-fill"></div></div>
+          </div>
+
+          <div class="goal-meter-block" style="margin-bottom:0;">
+            <div class="goal-meter-row">
+              <span>Checklist progress</span>
+              <span id="goal-tasks-label">0 / 3 tasks</span>
+            </div>
+            <div class="goal-track"><div class="goal-fill tasks-fill" id="goal-tasks-fill"></div></div>
+          </div>
+
+          <form class="goal-edit-form" id="goal-edit-form">
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="input-goal-focus">Today&rsquo;s main focus</label>
+              <input type="text" id="input-goal-focus" class="text-input" maxlength="160" required />
+            </div>
+            <div class="inline-two">
+              <div class="field-group" style="margin-bottom:0;">
+                <label class="field-label" for="input-goal-minutes">Target minutes</label>
+                <input type="number" id="input-goal-minutes" class="text-input" min="10" max="600" required />
+              </div>
+              <div class="field-group" style="margin-bottom:0;">
+                <label class="field-label" for="input-goal-tasks">Target tasks</label>
+                <input type="number" id="input-goal-tasks" class="text-input" min="1" max="30" required />
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+              <button type="button" class="btn-ghost btn-sm" id="btn-cancel-goal">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm">Save goal</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- STUDY TIMER -->
+        <div class="study-card anim-item" style="--i:2">
+          <div class="study-card-head">
+            <h2 class="study-card-title">Study Timer</h2>
+            <span class="study-card-sub" id="timer-status-badge">Ready</span>
+          </div>
+
+          <div class="timer-presets" id="timer-presets">
+            <button type="button" class="preset-btn active" data-mins="25" data-mode="Focus">Focus 25m</button>
+            <button type="button" class="preset-btn" data-mins="50" data-mode="Deep Work">Deep 50m</button>
+            <button type="button" class="preset-btn" data-mins="5" data-mode="Break">Break 5m</button>
+            <button type="button" class="preset-btn" data-mins="15" data-mode="Long Break">Break 15m</button>
+          </div>
+
+          <div class="timer-display-wrap">
+            <div class="timer-clock" id="timer-clock">25:00</div>
+            <div class="timer-mode-label" id="timer-mode-label">Focus session</div>
+          </div>
+
+          <div class="timer-controls">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-timer-toggle">Start</button>
+            <button type="button" class="btn-ghost btn-sm" id="btn-timer-reset">Reset</button>
+            <button type="button" class="btn-ghost btn-sm" id="btn-timer-log">Log +5m</button>
+          </div>
+
+          <div class="timer-custom-row">
+            <label for="input-custom-mins">Custom (min):</label>
+            <input type="number" id="input-custom-mins" class="text-input" min="1" max="180" value="25" />
+            <button type="button" class="btn-ghost btn-sm" id="btn-set-custom-timer">Set</button>
+          </div>
+        </div>
+
+        <!-- DAILY CHECKLIST -->
+        <div class="study-card span-2 anim-item" style="--i:3">
+          <div class="study-card-head">
+            <h2 class="study-card-title">Daily Checklist</h2>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <button type="button" class="btn-ghost btn-sm" id="btn-reset-day">New day (uncheck all)</button>
+              <button type="button" class="btn-ghost btn-sm" id="btn-clear-done">Clear completed</button>
+            </div>
+          </div>
+
+          <form class="task-add-form" id="task-add-form">
+            <input type="text" id="input-task-title" class="text-input" placeholder="Add a study task (e.g. Solve 10 derivatives)..." maxlength="140" required />
+            <select id="input-task-subject" class="select-input" aria-label="Task subject">
+              <option value="Math">Math</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="General">General</option>
+            </select>
+            <input type="number" id="input-task-mins" class="text-input" min="5" max="240" value="25" aria-label="Estimated minutes" title="Estimated minutes" />
+            <button type="submit" class="btn btn-primary btn-sm">Add task</button>
+          </form>
+
+          <div class="task-list" id="study-task-list"></div>
+        </div>
+
+        <!-- STUDY TOOLS & BACKGROUND -->
+        <div class="study-card span-2 anim-item" style="--i:4">
+          <div class="study-card-head">
+            <h2 class="study-card-title">Study Tools &amp; Workspace</h2>
+            <span class="study-card-sub" id="tools-save-hint">Synced to server</span>
+          </div>
+
+          <div class="tool-tabs" role="tablist">
+            <button type="button" class="tool-tab active" data-tool="notes" role="tab" aria-selected="true">Notes Scratchpad</button>
+            <button type="button" class="tool-tab" data-tool="flashcards" role="tab" aria-selected="false">Flashcards</button>
+            <button type="button" class="tool-tab" data-tool="plan" role="tab" aria-selected="false">My Study Plan</button>
+            <button type="button" class="tool-tab" data-tool="background" role="tab" aria-selected="false">Background &amp; Theme</button>
+          </div>
+
+          <!-- NOTES PANE -->
+          <div class="tool-pane active" id="pane-notes">
+            <textarea id="study-notes-input" class="textarea-input notes-textarea" maxlength="10000" placeholder="Write formulas, definitions, or today's takeaways..."></textarea>
+            <div class="notes-status" id="notes-status">Auto-saved to your account.</div>
+          </div>
+
+          <!-- FLASHCARDS PANE -->
+          <div class="tool-pane" id="pane-flashcards">
+            <form class="flashcard-form" id="flashcard-form">
+              <select id="input-fc-subject" class="select-input" aria-label="Flashcard subject">
+                <option value="Math">Math</option>
+                <option value="Physics">Physics</option>
+                <option value="Chemistry">Chemistry</option>
+                <option value="General">General</option>
+              </select>
+              <input type="text" id="input-fc-front" class="text-input" placeholder="Question / Formula prompt..." maxlength="200" required />
+              <input type="text" id="input-fc-back" class="text-input" placeholder="Answer / Explanation..." maxlength="400" required />
+              <button type="submit" class="btn btn-primary btn-sm">Add card</button>
+            </form>
+            <div class="flashcard-grid" id="flashcard-grid"></div>
+          </div>
+
+          <!-- STUDY PLAN REFERENCE PANE -->
+          <div class="tool-pane" id="pane-plan">
+            <div id="study-plan-ref"></div>
+          </div>
+
+          <!-- BACKGROUND CUSTOMIZER PANE -->
+          <div class="tool-pane" id="pane-background">
+            <p class="lede" style="margin-bottom:0.85rem;font-size:0.88rem;">Choose your workspace background. Your selection is saved to your account.</p>
+            <div class="bg-grid" id="bg-grid">
+              <button type="button" class="bg-option" data-bg-choice="constellation">
+                <span class="bg-swatch s-constellation"></span>
+                <strong>Constellation</strong>
+                <span>Aurora &amp; animated particles</span>
+              </button>
+              <button type="button" class="bg-option" data-bg-choice="ocean">
+                <span class="bg-swatch s-ocean"></span>
+                <strong>Deep Ocean</strong>
+                <span>Calm blue-teal gradient</span>
+              </button>
+              <button type="button" class="bg-option" data-bg-choice="forest">
+                <span class="bg-swatch s-forest"></span>
+                <strong>Sage Forest</strong>
+                <span>Soft botanical green</span>
+              </button>
+              <button type="button" class="bg-option" data-bg-choice="sunset">
+                <span class="bg-swatch s-sunset"></span>
+                <strong>Warm Sunset</strong>
+                <span>Gentle amber &amp; rose</span>
+              </button>
+              <button type="button" class="bg-option" data-bg-choice="midnight">
+                <span class="bg-swatch s-midnight"></span>
+                <strong>Midnight Focus</strong>
+                <span>High-contrast slate radial</span>
+              </button>
+              <button type="button" class="bg-option" data-bg-choice="paper">
+                <span class="bg-swatch s-paper"></span>
+                <strong>Warm Paper</strong>
+                <span>Distraction-free minimal</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-foot">
+    <span>STEM Compass</span><span class="dot">&middot;</span>An independent study companion
+  </footer>
+
+  <!-- ABOUT MODAL -->
+  <div class="modal-backdrop" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h2 id="modal-title">About STEM Compass</h2>
+      <p id="modal-body"></p>
+      <div class="modal-note">
+        <strong>Unofficial:</strong> Not affiliated with Khan Academy or any exam board. Built for High School and Intro College scope. Course links open on khanacademy.org.
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-close-modal">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
